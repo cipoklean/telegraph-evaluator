@@ -1,35 +1,133 @@
-# Telegraph comparator module (CRYPTO_PRICE)
+# Telegraph Evaluator Work
 
-## Track 03 entry: DNS Truth Source
-Two truth sources for DNS_RECORD_LOOKUP_GENERAL (doh.pub and Google Public DNS DoH, all ten record types). Both are `eligible` in the active pool snapshot `80fac4e8` (published 2026-11-14, in force since epoch 2091), which holds 300 eligible rows from 6 submitters. The intent is live and scored: 25 miners serve it and a paid request through it settled on 2026-11-16 (epoch 2105).
-See track03-dns-truth-source.md for the case IDs, wallet, and status.
+**Ground truth and scoring code for Telegraph's deterministic intents.**
 
-A minimal, import-free WebAssembly **comparator module** for a Telegraph
-deterministic intent. It reproduces the published reference rule from
-<https://anjoman.ai/docs/scoring/build-a-scoring-module>.
+Two Track 03 (Evaluators) contributions for **Telegraph Hackathon Season II**,
+from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
 
-The comparator module is registered on-chain as registration #432 on the
-`CRYPTO_PRICE` family prefix (2026-11-14; keccak256
-`d5c56b601993a1d8496426ab9174d55294e417f3739019d67f09d00336bc2113` matches the
-tracked `.wasm`; registration tx
-`0xb580097e49a7e1641ddf58ee15e808bc960290ae7907bf1a152e4fd96023ef92`). It was
-first registered as #340 on `DNS_RECORD_LOOKUP` (2026-11-12) and deregistered
-on 2026-11-14 (`0x3341c51e00d6d45e77252e3476f91ff950f89ecb9f070135bb4274f20c9cdb7e`):
-that family is judgment-class, so a comparator registered there waits at
-pending forever and never scores. `CRYPTO_PRICE` is deterministic, so #432
-passed the node's correctness gate on 2026-11-14 (eval_score 1.0: 1120 cases,
-0 mismatches, deterministic) and took the canonical slot from incumbent #270
-at ~16:47Z. Comparator slots go to the most recent passer: any later
-registration that reproduces the rule exactly replaces the incumbent, so #432
-was superseded by #434 at 19:45Z the same day, and #434 was itself superseded
-by #463 on 2026-11-16 (the current champion). #432 remains registered as the
-family's rank-3 fallback. The runnable
-endpoint the node calls is `https://hermes-node.tail007e79.ts.net`, served by
-`runnable/server.mjs`; see `runnable/DEPLOY.md` for the Oracle VM + Tailscale
-Funnel setup. Node-side status:
-`https://devnode.telegraphprotocol.com/api/wasm/432`.
+- **DNS Truth Source** — three keyless DNS-over-HTTPS sources for
+  `DNS_RECORD_LOOKUP_GENERAL`, all `eligible` in the eval pool. Details: [track03-dns-truth-source.md](track03-dns-truth-source.md)
+- **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
+  passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
+  canonical slot. Source: [src/lib.rs](src/lib.rs)
+- **Runnable endpoint:** `https://hermes-node.tail007e79.ts.net` ([runnable/DEPLOY.md](runnable/DEPLOY.md))
 
-## What it exports
+---
+
+## The Problem & Insight
+
+Telegraph pays miners for answers, so it has to know when an answer is right.
+For deterministic intents that takes two things: a **truth source** the pool
+can derive the reference value from, and a **comparator** that turns
+"truth vs miner" into a score. Both are public contributions anyone can check.
+
+- DNS records are a good deterministic intent with almost no free, keyless
+  truth sources in the pool. Three independent public resolvers (DNSPod,
+  Google, Cloudflare) give the pool cross-checked coverage of all ten record types.
+- The comparator reproduces the published reference rule exactly, with no
+  imports and saturating 128-bit arithmetic, so it is safe at wei scale.
+
+---
+
+## Verified Results
+
+| Contribution | Result |
+|---|---|
+| doh.pub (DNSPod) DoH truth source | `eligible`, admitted 2026-11-11, 7 record types |
+| Google Public DNS DoH truth source | `eligible`, in active pool snapshot `80fac4e8` (300 rows, 6 submitters), all 10 record types |
+| Cloudflare 1.1.1.1 DoH truth source | `eligible` (row `c226e6b2…`, admitted 2026-11-18), all 10 record types |
+| `DNS_RECORD_LOOKUP_GENERAL` live | 25 miners; a paid request settled 2026-11-16, epoch 2105 ([tx 0x4b9fe61f…](https://sepolia.etherscan.io/tx/0x4b9fe61f8ff5c33eb2a2f1292b35673862135cf8beaf005b129bd3968a23bac6)) |
+| Comparator on `CRYPTO_PRICE` | Registration #432, passed the gate 2026-11-14: `eval_score` 1.0, 1,120 cases, 0 mismatches, deterministic |
+| Canonical slot | Took it from incumbent #270 at ~16:47Z on 2026-11-14 |
+| Registration tx | [0xb580097e…](https://sepolia.etherscan.io/tx/0xb580097e49a7e1641ddf58ee15e808bc960290ae7907bf1a152e4fd96023ef92); WASM keccak256 `d5c56b60…2113` matches the tracked `.wasm` |
+| Parser bug found | An `accepted_fields` block under a param makes the pool reject a source as `source_unparseable`; documented in [track03-dns-truth-source.md](track03-dns-truth-source.md) |
+
+**How the slot works:** comparator slots go to the most recent registration that
+reproduces the rule exactly, so #432 was later replaced by newer passers (#434
+the same evening, then #463). The node's registry has since been reissued and no
+longer lists #432; the registration tx above is the lasting record.
+**Why it moved families:** the module was first registered as #340 on
+`DNS_RECORD_LOOKUP` (2026-11-12). That family is judgment-class, so comparators
+there stay pending forever; it was deregistered on 2026-11-14
+([tx 0x3341c51e…](https://sepolia.etherscan.io/tx/0x3341c51e00d6d45e77252e3476f91ff950f89ecb9f070135bb4274f20c9cdb7e))
+and moved to the deterministic `CRYPTO_PRICE` family.
+
+---
+
+## Architecture
+
+```text
+Truth sources (keyless public HTTPS)
+  doh.pub · dns.google · cloudflare-dns.com
+  │  truth-sources/*.yaml           miner-style YAML the pool can call
+  │  truth-sources/build-*/         signed JSONL rows (EIP-191), upload scripts
+  ▼
+Telegraph eval pool  →  reference value for DNS_RECORD_LOOKUP_GENERAL
+
+Comparator (Rust, no_std, wasm32-unknown-unknown, 0 imports)
+  src/lib.rs        imw_score_deterministic(truth, miner, spec) -> 0..10000 bp
+  ▼
+runnable/server.mjs  HTTP endpoint the node calls (Oracle VM + Tailscale Funnel)
+  ▼
+Telegraph node correctness gate  →  canonical slot for CRYPTO_PRICE
+```
+
+### Repository Map
+
+| Path | Purpose |
+|---|---|
+| `src/lib.rs` | The comparator: exports, rule, bump allocator |
+| `tests/rule.rs` | 12 host tests against an independent restatement of the rule |
+| `tests/wasm_runner.mjs` | Loads the real `.wasm` with an empty import object |
+| `build-and-verify.sh` | Build plus every check in one command |
+| `target/.../telegraph_comparator.wasm` | The tracked artifact that was registered |
+| `runnable/` | Endpoint server, test client and VM deployment runbook |
+| `truth-sources/*.yaml` | The three DNS truth sources (v2 files are the admitted versions) |
+| `truth-sources/build-*/` | Signed upload payloads and scripts |
+| `track03-dns-truth-source.md` | Case IDs, row hashes and pool status |
+
+---
+
+## Quick Start
+
+### 1. Verify the comparator (needs Rust and Node)
+
+```bash
+rustup target add wasm32-unknown-unknown
+./build-and-verify.sh
+```
+
+Or step by step:
+
+```bash
+cargo build --release --target wasm32-unknown-unknown
+cargo test --test rule                                            # 1. the rule
+node tests/wasm_runner.mjs target/wasm32-unknown-unknown/release/telegraph_comparator.wasm   # 2. the real artifact
+wasm-tools print target/wasm32-unknown-unknown/release/telegraph_comparator.wasm | grep -c '(import'   # 3. prints 0
+```
+
+The artifact is a few KB, far under the 32 MB comparator limit.
+
+### 2. Check a truth source by hand
+
+Each YAML names a public, keyless endpoint, for example:
+
+```bash
+curl -s -H 'Accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=example.com&type=A'
+```
+
+### 3. Run the endpoint
+
+```bash
+node runnable/server.mjs --host 0.0.0.0   # see runnable/DEPLOY.md
+node runnable/test-client.mjs
+```
+
+---
+
+## Comparator Reference
+
+### What it exports
 
 | Export | Signature |
 |---|---|
@@ -42,7 +140,7 @@ little-endian `i64`, the comparison code first, then the tolerance. The return
 value is basis points `0..=10000`; a negative value means refuse, above `10000`
 is an error.
 
-## The rule implemented
+### The rule implemented
 
 | Code | Name | Score |
 |---|---|---|
@@ -65,46 +163,6 @@ Details that the docs call out and this module honours:
 - The RelTol product is an exact 128-bit computation, so values at wei scale
   (`1e18`) are handled without overflow.
 
-## Build
-
-Requires Rust with the wasm target:
-
-```bash
-rustup target add wasm32-unknown-unknown
-cargo build --release --target wasm32-unknown-unknown
-```
-
-Artifact:
-
-```
-target/wasm32-unknown-unknown/release/telegraph_comparator.wasm
-```
-
-It is a few KB, far under the 32 MB comparator limit.
-
-## Verify
-
-```bash
-./build-and-verify.sh
-```
-
-or step by step:
-
-```bash
-# 1. Host tests: the rule against an independent restatement
-cargo test --test rule
-
-# 2. Artifact tests: instantiate the REAL .wasm with an empty import object
-node tests/wasm_runner.mjs target/wasm32-unknown-unknown/release/telegraph_comparator.wasm
-
-# 3. Import count, exactly as the docs suggest
-wasm-tools print target/wasm32-unknown-unknown/release/telegraph_comparator.wasm | grep -c '(import'   # 0
-```
-
-`tests/wasm_runner.mjs` instantiates the module with `{}` as its import object
-and asserts `WebAssembly.Module.imports()` is empty, so an accidental import
-fails the run rather than passing silently.
-
 ## Notes
 
 - Built for `wasm32-unknown-unknown`, not WASI. No `fd_write`, no `proc_exit`.
@@ -113,3 +171,7 @@ fails the run rather than passing silently.
   locking is used.
 - `imw_free` reclaims only the most recent block; anything else is left to the
   bump pointer, which is correct, just not maximally reclaiming.
+
+## License
+
+[MIT](LICENSE)
