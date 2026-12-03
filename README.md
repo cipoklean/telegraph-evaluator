@@ -2,14 +2,17 @@
 
 **Ground truth and scoring code for Telegraph's deterministic intents.**
 
-Two Track 03 (Evaluators) contributions for **Telegraph Hackathon Season II**,
-from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
+Track 03 (Evaluators) contributions for **Telegraph Hackathon Season II** —
+the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
 
 - **DNS Truth Source** — three keyless DNS-over-HTTPS sources for
   `DNS_RECORD_LOOKUP_GENERAL`, all `eligible` in the eval pool. Details: [track03-dns-truth-source.md](track03-dns-truth-source.md)
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)
+- **54 more eval-pool rows** across 11 intent families, submitted from the
+  burner wallet publicly attested as this author's —
+  [eval-materials-burner-wallet.md](eval-materials-burner-wallet.md)
 - **Runnable endpoint:** `https://hermes-node.tail007e79.ts.net` ([runnable/DEPLOY.md](runnable/DEPLOY.md))
 
 ---
@@ -47,10 +50,28 @@ reproduces the rule exactly, so #432 was later replaced by newer passers (#434
 the same evening, then #463). The node's registry has since been reissued and no
 longer lists #432; the registration tx above is the lasting record.
 **Why it moved families:** the module was first registered as #340 on
-`DNS_RECORD_LOOKUP` (2026-11-12). That family is judgment-class, so comparators
+`DNS_RECORD_LOOKUP` on 2026-11-11 23:58 UTC
+([tx 0x9f3b96eb…](https://sepolia.etherscan.io/tx/0x9f3b96eb1628d578b4558e1c2343f17260c765fbfdaca59e07572b01f0a9a16d)). That family is judgment-class, so comparators
 there stay pending forever; it was deregistered on 2026-11-14
 ([tx 0x3341c51e…](https://sepolia.etherscan.io/tx/0x3341c51e00d6d45e77252e3476f91ff950f89ecb9f070135bb4274f20c9cdb7e))
 and moved to the deterministic `CRYPTO_PRICE` family.
+
+---
+
+## More eval material — the burner wallet
+
+Beyond this repo's DNS and comparator work, the same author submitted **54 more
+eval-pool rows across 11 intent families** — crypto price, weather temperature
+and forecast, FX (EUR/CAD/SEK), TVL, gas price, IP geolocation and US stock
+price truth material, plus 40 QUESTION_ANSWERING_GENERAL preference rows.
+**51 are eligible** in the pool today; 3 sit superseded as duplicate cases.
+They were submitted from the burner wallet
+`0x2D9aF161Cff99b4F4456C925360B604949f5E188`, publicly attested as cipoklean's
+in the `/submit` comment on
+[telegraphprotocol/bounties#168](https://github.com/telegraphprotocol/bounties/issues/168).
+
+Every row, reproducible from the node's own submissions index:
+[eval-materials-burner-wallet.md](eval-materials-burner-wallet.md)
 
 ---
 
@@ -85,6 +106,8 @@ Telegraph node correctness gate  →  canonical slot for CRYPTO_PRICE
 | `truth-sources/*.yaml` | The three DNS truth sources (v2 files are the admitted versions) |
 | `truth-sources/build-*/` | Signed upload payloads and scripts |
 | `track03-dns-truth-source.md` | Case IDs, row hashes and pool status |
+|| `eval-materials-burner-wallet.md` | The 54 burner-wallet eval-pool rows, family by family |
+|| `truth-sources/prepare-submission.sh`, `sign-and-upload.md` | How the signed uploads were built and submitted |
 
 ---
 

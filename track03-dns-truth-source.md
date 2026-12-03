@@ -28,16 +28,19 @@ deterministic, canonical, 25 miners — and a paid request through it
 Third truth source, same intent:
 Source:       Cloudflare 1.1.1.1 DoH JSON API (cloudflare-dns.com/dns-query),
               no-key, Accept: application/dns-json
-Status:       admitted 2026-11-18 (pending the next pool snapshot)
+Status:       eligible since 2026-11-18 21:49 UTC
 Coverage:     all ten record types
+Row hash:     c226e6b2fb621b3a8e5187e92fdb13f1a934f1f24b77c109d719fd5f7a79b96e
+Case ID:      803f49a8e0223ea092db464b8b95c58f5bf25483d3b9fb3a8feae7f149bb2d9b
 Note:         the first upload was rejected `source_unparseable` — an
               `accepted_fields` block under a param breaks the pool parser.
               Same source without it was admitted (truth-cloudflare-doh.v2.yaml).
 
 A minimal miner YAML describing a free, keyless DNS resolver. has_record is
 true when the Answer array is present and non-empty. Two comparator
-registrations sit pending on the DNS_RECORD_LOOKUP family prefix (#106, #150;
-#72 and #340 were deregistered). The family is judgment-class, so comparators
+registrations sit pending on the DNS_RECORD_LOOKUP family prefix (#106, #150 —
+other participants' modules, not this wallet's; #72 and #340 were
+deregistered). The family is judgment-class, so comparators
 on it stay pending and the deterministic child intent is scored against the
 reference value the pool derives from truth sources. Truth sources and
 comparators are separate contributions. The module from this repo was
@@ -45,4 +48,15 @@ originally registered as #340 on that family and deregistered on 2026-11-14;
 the same WASM was then registered as #432 on the deterministic CRYPTO_PRICE
 prefix, where it passed the correctness gate, held the canonical slot briefly,
 and now sits superseded as a fallback (see README.md for the transaction
-hashes, the endpoint, and the replacement chain).
+hashes, the endpoint, and the replacement chain). The #340 registration tx is
+0x9f3b96eb1628d578b4558e1c2343f17260c765fbfdaca59e07572b01f0a9a16d
+(2026-11-11 23:58 UTC).
+
+Rejected uploads (all `source_unparseable`, each fixed within minutes):
+- 2026-11-11 21:58  f08a06bc8afb529cf280f15e9bd56ebdf29632ec2ca197f18fd884b3415f3edf  first-ever attempt
+- 2026-11-14 13:00  2c16a9409bf511ede237996ea312e7e5ac411740e33ffb50bd18b0b35fb5c7ba  Google v1 with accepted_fields
+- 2026-11-18 19:47  e398624bc9d8c318738b546b66a4cffe62c4361f29c4250c0df28a48e7f65b34  Cloudflare v1 with accepted_fields
+
+Row statuses above verified live 2026-12-02 via the node's submissions index
+(/api/evalpool/submissions/mine?submitter=0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655
+returns exactly 6 rows, all in this family: 3 eligible, 3 rejected).
