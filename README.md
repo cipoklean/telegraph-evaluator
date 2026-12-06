@@ -7,12 +7,17 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
 
 - **DNS Truth Source** — three keyless DNS-over-HTTPS sources for
   `DNS_RECORD_LOOKUP_GENERAL`, all `eligible` in the eval pool. Details: [track03-dns-truth-source.md](track03-dns-truth-source.md)
-- **Live On-Chain Preference Corpus (`eval-corpus/`)** — 48 ground-truth-verified
-  `preference_pair` rows (12 each across `VALIDATOR_PERFORMANCE_VERIFY_GENERAL`,
-  `GAS_PRICE_GENERAL`, `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL`, and
-  `TOKEN_HOLDER_COUNT_GENERAL`), all `admitted` in the live eval pool (0 rejected,
-  0 duplicates) and filed in Anjoman via the signed submission API (51 total `EVAL`
-  entries under `0x51b0...4655`).
+- **Live On-Chain Preference Corpus (`eval-corpus/`)** — **92 ground-truth-verified
+  `preference_pair` rows** across 8 commercial intents (`VALIDATOR_PERFORMANCE_VERIFY_GENERAL` 12,
+  `GAS_PRICE_GENERAL` 12, `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` 12,
+  `TOKEN_HOLDER_COUNT_GENERAL` 12, `WALLET_BALANCE_CHECK_GENERAL` 12,
+  `TVL_LOOKUP_GENERAL` 12, `ONCHAIN_TX_LOOKUP_GENERAL` 12,
+  `LIQUIDITY_DEPTH_VERIFY_GENERAL` 8), all `admitted` in the live eval pool (0 rejected,
+  0 duplicates) and filed in Anjoman via the signed submission API (**95 total `EVAL`
+  entries across 9 intent families** under `0x51b0...4655`).
+- **MiniCheck `lora-v2` Adapter Kit (`adapter-kit/`)** — 200-row hard-negative training
+  dataset (`pairs.jsonl`) + turnkey RTX 3090 training/export/validation script targeting
+  `VALIDATOR_PERFORMANCE_VERIFY`.
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)

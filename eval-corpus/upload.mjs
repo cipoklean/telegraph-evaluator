@@ -26,7 +26,10 @@ function loadWallet() {
 
 const wallet = loadWallet();
 const dataDir = new URL("./data/", import.meta.url).pathname;
-const files = readdirSync(dataDir).filter((f) => f.endsWith(".jsonl")).sort();
+const filterArgs = process.argv.slice(2);
+const files = readdirSync(dataDir)
+  .filter((f) => f.endsWith(".jsonl") && (filterArgs.length === 0 || filterArgs.some((a) => f.includes(a))))
+  .sort();
 
 console.log(`Uploading ${files.length} JSONL corpus files as ${wallet.address}...`);
 

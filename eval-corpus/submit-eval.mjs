@@ -35,6 +35,26 @@ const INTENT_META = {
     summary: "Live source-attributed token holder count preference pair (Blockscout + GeckoTerminal) testing contract-specific counts vs hardcoded/null-chain failures.",
     missions: ["web3-defi", "asset-management"],
   },
+  WALLET_BALANCE_CHECK_GENERAL: {
+    name: "Direct-RPC Native Wallet Balance Eval Row",
+    summary: "Live direct eth_getBalance preference pair across 6 EVM chains verifying exact whole-token balances vs wei/zero/token-price errors.",
+    missions: ["web3-defi", "asset-management"],
+  },
+  TVL_LOOKUP_GENERAL: {
+    name: "Live DefiLlama Protocol & Chain TVL Eval Row",
+    summary: "Live DefiLlama TVL preference pair across major DeFi protocols and chains testing real USD TVL vs stale or token-price answers.",
+    missions: ["web3-defi", "asset-management"],
+  },
+  ONCHAIN_TX_LOOKUP_GENERAL: {
+    name: "Multi-Chain Finalized TX Receipt Eval Row",
+    summary: "Live JSON-RPC transaction and receipt preference pair across 6 EVM chains verifying exact block, status, sender, recipient, and gasUsed.",
+    missions: ["web3-defi", "institutional-markets"],
+  },
+  LIQUIDITY_DEPTH_VERIFY_GENERAL: {
+    name: "Multi-Chain DEX Pool Liquidity Depth Eval Row",
+    summary: "Live GeckoTerminal DEX pool reserve USD preference pair across 6 EVM chains contrasting exact pool liquidity vs wrong-chain/zero failures (#207).",
+    missions: ["web3-defi", "exchange"],
+  },
 };
 
 function loadWallet() {
