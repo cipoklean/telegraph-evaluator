@@ -7,17 +7,17 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
 
 - **DNS Truth Source** — three keyless DNS-over-HTTPS sources for
   `DNS_RECORD_LOOKUP_GENERAL`, all `eligible` in the eval pool. Details: [track03-dns-truth-source.md](track03-dns-truth-source.md)
-- **Live On-Chain Preference Corpus (`eval-corpus/`)** — **92 ground-truth-verified
-  `preference_pair` rows** across 8 commercial intents (`VALIDATOR_PERFORMANCE_VERIFY_GENERAL` 12,
+- **Live On-Chain Preference Corpus (`eval-corpus/`)** — **92 `preference_pair` rows** (references read live from the
+  named sources; see the provenance note below) across 8 commercial intents (`VALIDATOR_PERFORMANCE_VERIFY_GENERAL` 12,
   `GAS_PRICE_GENERAL` 12, `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` 12,
   `TOKEN_HOLDER_COUNT_GENERAL` 12, `WALLET_BALANCE_CHECK_GENERAL` 12,
   `TVL_LOOKUP_GENERAL` 12, `ONCHAIN_TX_LOOKUP_GENERAL` 12,
   `LIQUIDITY_DEPTH_VERIFY_GENERAL` 8), all `admitted` in the live eval pool (0 rejected,
   0 duplicates) and filed in Anjoman via the signed submission API (**95 total `EVAL`
   entries across 9 intent families** under `0x51b0...4655`).
-- **MiniCheck `lora-v2` Adapter Kit (`adapter-kit/`)** — 200-row hard-negative training
-  dataset (`pairs.jsonl`) + turnkey RTX 3090 training/export/validation script targeting
-  `VALIDATOR_PERFORMANCE_VERIFY`.
+- **Evaluator adapter kit (`adapter-kit/`)** — prepared, not trained and not registered. Real
+  beacon-chain states, 1,302 training pairs that pass the participant kit's dataset gate, and a
+  go / no-go check against the foundation. Status and risks: [adapter-kit/README.md](adapter-kit/README.md).
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)
@@ -25,6 +25,15 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
   burner wallet publicly attested as this author's —
   [eval-materials-burner-wallet.md](eval-materials-burner-wallet.md)
 - **Runnable endpoint:** `https://hermes-node.tail007e79.ts.net` ([runnable/DEPLOY.md](runnable/DEPLOY.md))
+
+> **Provenance of the `eval-corpus/` rows.** The values in each reference and better answer were
+> read live from the named source when the row was generated. The questions and the worse answers
+> were written by an AI coding agent, and the rows were assembled by script. They were uploaded
+> with `source_kind: "human"`, which is wrong: the accurate label is `generated`, which the node
+> classes `unverified` rather than `attested`. The generators now write `generated`; the rows
+> already in the pool cannot be relabelled or withdrawn by the contributor. For intents whose
+> answer moves (gas price, balances, TVL, liquidity, holder counts) the reference is a snapshot
+> from the upload time, not a standing truth.
 
 ---
 

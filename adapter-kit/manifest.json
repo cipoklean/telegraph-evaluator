@@ -1,0 +1,61 @@
+{
+  "beacon_source": {
+    "source": "https://ethereum-beacon-api.publicnode.com",
+    "endpoint": "/eth/v1/beacon/states/head/validators",
+    "head_slot": 15814734,
+    "head_epoch": 494210,
+    "fetched_at": "2026-12-06T23:50:27.600Z",
+    "requested": 18000,
+    "returned": 18000
+  },
+  "splits": {
+    "train": {
+      "pairs": 1302,
+      "validators_available": 13658,
+      "by_class": {
+        "swap": 924,
+        "cfslash": 143,
+        "unit": 85,
+        "nearmiss": 98,
+        "nonanswer": 52
+      },
+      "counterfactual_references": 71
+    },
+    "val": {
+      "pairs": 169,
+      "validators_available": 1477,
+      "by_class": {
+        "swap": 119,
+        "cfslash": 19,
+        "unit": 11,
+        "nonanswer": 7,
+        "nearmiss": 13
+      },
+      "counterfactual_references": 9
+    },
+    "test-index": {
+      "pairs": 221,
+      "validators_available": 1366,
+      "by_class": {
+        "nearmiss": 17,
+        "swap": 157,
+        "cfslash": 24,
+        "nonanswer": 9,
+        "unit": 14
+      },
+      "counterfactual_references": 12
+    },
+    "test-style": {
+      "pairs": 218,
+      "validators_available": 1499,
+      "by_class": {
+        "unit": 14,
+        "swap": 154,
+        "cfslash": 24,
+        "nearmiss": 17,
+        "nonanswer": 9
+      },
+      "counterfactual_references": 12
+    }
+  }
+}

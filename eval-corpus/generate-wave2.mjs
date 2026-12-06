@@ -75,7 +75,7 @@ async function signRow(wallet, { prompt, chosen, rejected, truth, intent_id, sou
   return {
     prompt: p, truth: t, chosen: c, rejected: r,
     label_kind: "preference_pair", intent_id,
-    provenance: { source_kind: "human", source_url, source_signer: wallet.address, source_signature: sig },
+    provenance: { source_kind: "generated", source_url, source_signer: wallet.address, source_signature: sig },
   };
 }
 
