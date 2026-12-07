@@ -1,0 +1,48 @@
+{
+  "val": {
+    "pairs": 169,
+    "foundation": 0.7633,
+    "adapter": 0.9882,
+    "gain": 0.2249,
+    "per_30_pairs": {
+      "foundation": 22.9,
+      "adapter": 29.6
+    },
+    "passes": null
+  },
+  "test-index": {
+    "pairs": 221,
+    "foundation": 0.6833,
+    "adapter": 0.9774,
+    "gain": 0.2941,
+    "per_30_pairs": {
+      "foundation": 20.5,
+      "adapter": 29.3
+    },
+    "passes": true
+  },
+  "test-style": {
+    "pairs": 218,
+    "foundation": 0.7936,
+    "adapter": 0.9633,
+    "gain": 0.1697,
+    "per_30_pairs": {
+      "foundation": 23.8,
+      "adapter": 28.9
+    },
+    "passes": true
+  },
+  "our-pool-rows": {
+    "pairs": 12,
+    "foundation": 0.75,
+    "adapter": 1.0,
+    "gain": 0.25,
+    "per_30_pairs": {
+      "foundation": 22.5,
+      "adapter": 30.0
+    },
+    "passes": null
+  },
+  "verdict": "GO",
+  "rule": "adapter >= foundation + 0.1 and >= 0.8 on test-index and test-style; no loss on our pool rows"
+}
