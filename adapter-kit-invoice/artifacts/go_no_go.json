@@ -1,0 +1,43 @@
+{
+  "val": {
+    "pairs": 180,
+    "foundation_acc": 0.95,
+    "adapter_acc": 0.9889,
+    "gain": 0.0389,
+    "foundation_mean_chosen": 5.7,
+    "adapter_mean_chosen": 5.683,
+    "adapter_mean_rejected": -1.256,
+    "passes": null
+  },
+  "test-domain": {
+    "pairs": 200,
+    "foundation_acc": 0.885,
+    "adapter_acc": 0.945,
+    "gain": 0.06,
+    "foundation_mean_chosen": 5.525,
+    "adapter_mean_chosen": 5.495,
+    "adapter_mean_rejected": -1.357,
+    "passes": false
+  },
+  "test-style": {
+    "pairs": 200,
+    "foundation_acc": 0.975,
+    "adapter_acc": 0.99,
+    "gain": 0.015,
+    "foundation_mean_chosen": 6.04,
+    "adapter_mean_chosen": 6.001,
+    "adapter_mean_rejected": -0.917,
+    "passes": false
+  },
+  "test-retention": {
+    "pairs": 120,
+    "foundation_acc": 1.0,
+    "adapter_acc": 1.0,
+    "gain": 0.0,
+    "foundation_mean_chosen": 5.802,
+    "adapter_mean_chosen": 5.797,
+    "adapter_mean_rejected": 1.022,
+    "passes": true
+  },
+  "verdict": "NO-GO"
+}
