@@ -19,7 +19,8 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
   judgment adapters trained on real data and registered on-chain. `#1057`
   (`VALIDATOR_PERFORMANCE_VERIFY`) was **rejected** at the node's remote executor gate — a
   documented catastrophic-forgetting failure. `#1143` (`INVOICE_LEDGER_RECONCILE`), the
-  anti-forgetting redesign, is **pending** evaluation. Full numbers below.
+  anti-forgetting redesign, passed the executor gate but **lost** Stage 2 by tying the
+  foundation (14 of 21 hidden pairs). Full numbers below.
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)
@@ -105,9 +106,9 @@ private key is lost, so they could not be re-filed through the signed API):
 
 Two `lora-v2` delta adapters for the `MiniCheck-DeBERTa-v3-Large` foundation
 were trained from real data, served through the exact `adapterexec` runtime
-behind a public HTTPS endpoint, and registered on-chain. Neither is a claimed
-win: one was rejected by the node's own gate, the other is still in the
-evaluation pipeline.
+behind a public HTTPS endpoint, and registered on-chain. Neither won: one was rejected at the node's executor
+gate, the other passed that gate and then tied the foundation in the hidden
+Stage 2 competition.
 
 ### Reg #1057 — `VALIDATOR_PERFORMANCE_VERIFY` (**rejected**)
 
@@ -125,7 +126,7 @@ evaluation pipeline.
   The kit is kept in the repo as a documented failure mode: passing an
   in-domain go/no-go is not evidence that general judgment survived training.
 
-### Reg #1143 — `INVOICE_LEDGER_RECONCILE` (**pending**)
+### Reg #1143 — `INVOICE_LEDGER_RECONCILE` (**rejected — lost Stage 2**)
 
 - Anti-forgetting redesign: rank-4 LoRA (`alpha 8`, `lr 2e-5`, 2 epochs) on
   1,200 mathematically mirrored invoice/ledger pairs with 25% general-NLI
@@ -144,9 +145,14 @@ evaluation pipeline.
   artifact pinned at commit `04fec23` (tag `invoice-adapter-v1`), keccak
   `0xc96068ed…`, byte-identical double-scoring through the public endpoint
   verified before registration.
-- Status as of 2026-12-08: `pending` (`awaiting_seed_epoch` — epoch
-  confirmations were paused by the node team for part of Dec 7). Verifiable
-  live: `GET https://devnode.telegraphprotocol.com/api/wasm/1143`.
+- **Result (2026-12-08 08:35 UTC, epoch-138 seed):** cleared the remote
+  executor check that `#1057` failed, then **lost the Stage 2 competition**:
+  it won 14 of 21 hidden pairs, exactly the foundation's own 14 of 21 on the
+  same sample, and replacement needs a margin of 2 pairs. Verifiable live:
+  `GET https://devnode.telegraphprotocol.com/api/wasm/1143`.
+- What this shows: the anti-forgetting design worked (no collapse, the public
+  gate passed), but the +6-point gain on synthetic held-out invoices did not
+  transfer to the pool's real cases — the custom gate's NO-GO was the right call.
 
 ---
 
@@ -179,7 +185,7 @@ Telegraph node correctness gate  →  canonical slot for CRYPTO_PRICE
 | `target/.../telegraph_comparator.wasm` | The tracked artifact that was registered |
 | `runnable/` | Endpoint server, test client and VM deployment runbook |
 | `adapter-kit/` | `#1057` validator adapter (rejected): dataset builders, gates, trained artifact, go/no-go reports |
-| `adapter-kit-invoice/` | `#1143` invoice adapter (pending): mirrored dataset, anti-forgetting gate, trained artifact |
+| `adapter-kit-invoice/` | `#1143` invoice adapter (lost Stage 2, 14/21 = foundation): mirrored dataset, anti-forgetting gate, trained artifact |
 | `truth-sources/*.yaml` | The three DNS truth sources (v2 files are the admitted versions) |
 | `truth-sources/build-*/` | Signed upload payloads and scripts |
 | `track03-dns-truth-source.md` | Case IDs, row hashes and pool status |
