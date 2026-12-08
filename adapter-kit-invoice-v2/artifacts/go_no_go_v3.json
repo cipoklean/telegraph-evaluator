@@ -1,0 +1,66 @@
+{
+  "best_checkpoint": "ep2_step270",
+  "splits": {
+    "val": {
+      "pairs": 240,
+      "foundation_acc": 0.8875,
+      "adapter_acc": 1.0,
+      "gain": 0.1125,
+      "error_reduction": 1.0,
+      "foundation_mean_chosen": 3.202,
+      "adapter_mean_chosen": 5.032,
+      "adapter_mean_rejected": -1.942,
+      "pos_chosen_frac": 0.975,
+      "passes": null
+    },
+    "test-hard": {
+      "pairs": 240,
+      "foundation_acc": 0.8542,
+      "adapter_acc": 1.0,
+      "gain": 0.1458,
+      "error_reduction": 1.0,
+      "foundation_mean_chosen": 2.771,
+      "adapter_mean_chosen": 5.136,
+      "adapter_mean_rejected": -2.955,
+      "pos_chosen_frac": 0.9833,
+      "passes": true
+    },
+    "test-style": {
+      "pairs": 200,
+      "foundation_acc": 0.925,
+      "adapter_acc": 1.0,
+      "gain": 0.075,
+      "error_reduction": 1.0,
+      "foundation_mean_chosen": 4.891,
+      "adapter_mean_chosen": 5.325,
+      "adapter_mean_rejected": -2.957,
+      "pos_chosen_frac": 0.98,
+      "passes": true
+    },
+    "test-long": {
+      "pairs": 180,
+      "foundation_acc": 0.8667,
+      "adapter_acc": 1.0,
+      "gain": 0.1333,
+      "error_reduction": 1.0,
+      "foundation_mean_chosen": 2.901,
+      "adapter_mean_chosen": 4.911,
+      "adapter_mean_rejected": -3.241,
+      "pos_chosen_frac": 0.9889,
+      "passes": true
+    },
+    "test-retention": {
+      "pairs": 160,
+      "foundation_acc": 0.9313,
+      "adapter_acc": 1.0,
+      "gain": 0.0687,
+      "error_reduction": 1.0,
+      "foundation_mean_chosen": 4.496,
+      "adapter_mean_chosen": 5.457,
+      "adapter_mean_rejected": 1.472,
+      "pos_chosen_frac": 0.9313,
+      "passes": true
+    }
+  },
+  "verdict": "GO"
+}
