@@ -15,12 +15,12 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
   `LIQUIDITY_DEPTH_VERIFY_GENERAL` 8), all `admitted` in the live eval pool (0 rejected,
   0 duplicates) and filed in Anjoman via the signed submission API (**95 total `EVAL`
   entries across 9 intent families** under `0x51b0...4655`).
-- **Evaluator adapter kits (`adapter-kit/`, `adapter-kit-invoice/`)** — two MiniCheck `lora-v2`
-  judgment adapters trained on real data and registered on-chain. `#1057`
-  (`VALIDATOR_PERFORMANCE_VERIFY`) was **rejected** at the node's remote executor gate — a
-  documented catastrophic-forgetting failure. `#1143` (`INVOICE_LEDGER_RECONCILE`), the
-  anti-forgetting redesign, passed the executor gate but **lost** Stage 2 by tying the
-  foundation (14 of 21 hidden pairs). Full numbers below.
+- **Evaluator adapter kits (`adapter-kit/`, `adapter-kit-invoice/`, `adapter-kit-invoice-v2/`)** — three MiniCheck `lora-v2`
+  judgment adapters trained on real/domain data and registered on-chain: `#1057`
+  (`VALIDATOR_PERFORMANCE_VERIFY`, **rejected** at the executor gate — catastrophic forgetting),
+  `#1143` (`INVOICE_LEDGER_RECONCILE`, **rejected** — cleared the executor gate then tied the foundation
+  14/21 in Stage 2), and `#1278` (`INVOICE_LEDGER_RECONCILE` v2 — GPU hard-negative-mined,
+  4-projection foundation-anchored LoRA, **GO** on `go_no_go_v3`, currently **pending** Stage 1/2). Full numbers below.
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)
@@ -104,11 +104,11 @@ private key is lost, so they could not be re-filed through the signed API):
 
 ## Evaluator adapter kits (MiniCheck `lora-v2` judgment adapters)
 
-Two `lora-v2` delta adapters for the `MiniCheck-DeBERTa-v3-Large` foundation
-were trained from real data, served through the exact `adapterexec` runtime
-behind a public HTTPS endpoint, and registered on-chain. Neither won: one was rejected at the node's executor
-gate, the other passed that gate and then tied the foundation in the hidden
-Stage 2 competition.
+Three `lora-v2` delta adapters for the `MiniCheck-DeBERTa-v3-Large` foundation
+(`ec915083`) were trained, served through the exact `adapterexec` runtime behind
+a public HTTPS endpoint, and registered on-chain. `#1057` and `#1143` are kept
+as documented iterations; `#1278` is the active candidate currently awaiting
+Stage 1/2 evaluation.
 
 ### Reg #1057 — `VALIDATOR_PERFORMANCE_VERIFY` (**rejected**)
 
@@ -154,6 +154,38 @@ Stage 2 competition.
   gate passed), but the +6-point gain on synthetic held-out invoices did not
   transfer to the pool's real cases — the custom gate's NO-GO was the right call.
 
+### Reg #1278 — `INVOICE_LEDGER_RECONCILE` v2 (**pending**)
+
+- Built directly from `#1143`'s live `adapterexec` diagnostics (which showed
+  bimodal `100–512` token inputs, verbose JSON reports, and foundation blind
+  spots at `65.6%–66.2%` on same-verdict wrong-variance / wrong-direction pairs).
+- **Dataset & mining (`adapter-kit-invoice-v2/`):** 3,200 bimodal real-schema
+  invoice candidates scored by the frozen `ec915083` foundation first; mined
+  396 foundation-wrong + 758 low-margin pairs plus 350 general-NLI retention
+  pairs into a 1,450-pair training set that passed `gate_dataset()` with 0
+  warnings (`100%` unique negatives, `55.0%` length, `53.2%` surface probe,
+  `0%` leak, `80.0%` reference overlap).
+- **Training:** all 4 `lora-v2`-supported attention projections (`attn.query`,
+  `attn.key`, `attn.value`, `attn.out`, rank 8, alpha 16, lr `5e-5`, 3 epochs,
+  cosine schedule) with L2 logit anchoring to the frozen foundation (`lambda=0.05`
+  on retention, `0.004` on domain) to prevent catastrophic forgetting.
+- **Measured (`go_no_go_v3.json`, verdict `GO`):**
+  - `val` (240): `88.75%` → **`100.0%`** (+11.25 pts, `mc=+5.03`, `mr=−1.94`)
+  - `test-hard` (240): `85.42%` → **`100.0%`** (+14.58 pts, `mc=+5.14`, `mr=−2.96`)
+  - `test-style` (200 unseen formats): `92.50%` → **`100.0%`** (+7.50 pts, `mc=+5.33`, `mr=−2.96`)
+  - `test-long` (180 long 260–490 tok): `86.67%` → **`100.0%`** (+13.33 pts, `mc=+4.91`, `mr=−3.24`)
+  - `test-retention` (160 general NLI): `93.13%` → **`100.0%`** (+6.87 pts, `mc=+5.46`, zero forgetting)
+- Registered 2026-12-08 10:32 UTC ([tx `0xda3ffeb3…`](https://sepolia.etherscan.io/tx/0xda3ffeb38f29847ecc820f1c42964977d79c1023fd0045fd8267d7d37ee634ab), Sepolia block `12294862`);
+  artifact pinned at commit `5853f87` (tag `invoice-adapter-v2`, `6.1 MB`),
+  keccak `0xa7ef2d3b0408e894a5a39aced03fb2bf1c8915db402f159ada8374102a74da3d`,
+  byte-identical double-scoring (`1063290622`) and identity echo verified over
+  public HTTPS before registration.
+- **Status (indexed 2026-12-08 10:41 UTC):** `pending` (`awaiting_seed_epoch`
+  for the next confirmed epoch). Verifiable live:
+  `GET https://devnode.telegraphprotocol.com/api/wasm/1278`.
+  *(Local `GO` on synthetic held-out splits does not guarantee beating the
+  private 21-pair hidden pool by ≥2 pairs; on-chain competition is the real test.)*
+
 ---
 
 ## Architecture
@@ -186,6 +218,7 @@ Telegraph node correctness gate  →  canonical slot for CRYPTO_PRICE
 | `runnable/` | Endpoint server, test client and VM deployment runbook |
 | `adapter-kit/` | `#1057` validator adapter (rejected): dataset builders, gates, trained artifact, go/no-go reports |
 | `adapter-kit-invoice/` | `#1143` invoice adapter (lost Stage 2, 14/21 = foundation): mirrored dataset, anti-forgetting gate, trained artifact |
+| `adapter-kit-invoice-v2/` | `#1278` invoice adapter v2 (pending): bimodal real-schema hard-negative mining, 4-proj anchored LoRA, `go_no_go_v3` (`GO`), trained artifact |
 | `truth-sources/*.yaml` | The three DNS truth sources (v2 files are the admitted versions) |
 | `truth-sources/build-*/` | Signed upload payloads and scripts |
 | `track03-dns-truth-source.md` | Case IDs, row hashes and pool status |
