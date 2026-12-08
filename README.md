@@ -15,9 +15,11 @@ the first two from wallet `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655`:
   `LIQUIDITY_DEPTH_VERIFY_GENERAL` 8), all `admitted` in the live eval pool (0 rejected,
   0 duplicates) and filed in Anjoman via the signed submission API (**95 total `EVAL`
   entries across 9 intent families** under `0x51b0...4655`).
-- **Evaluator adapter kit (`adapter-kit/`)** — prepared, not trained and not registered. Real
-  beacon-chain states, 1,302 training pairs that pass the participant kit's dataset gate, and a
-  go / no-go check against the foundation. Status and risks: [adapter-kit/README.md](adapter-kit/README.md).
+- **Evaluator adapter kits (`adapter-kit/`, `adapter-kit-invoice/`)** — two MiniCheck `lora-v2`
+  judgment adapters trained on real data and registered on-chain. `#1057`
+  (`VALIDATOR_PERFORMANCE_VERIFY`) was **rejected** at the node's remote executor gate — a
+  documented catastrophic-forgetting failure. `#1143` (`INVOICE_LEDGER_RECONCILE`), the
+  anti-forgetting redesign, is **pending** evaluation. Full numbers below.
 - **Comparator module** — a 0-import WebAssembly scorer for `CRYPTO_PRICE` that
   passed the node's correctness gate (1,120 cases, 0 mismatches) and won the
   canonical slot. Source: [src/lib.rs](src/lib.rs)
@@ -93,6 +95,59 @@ in the `/submit` comment on
 Every row, reproducible from the node's own submissions index:
 [eval-materials-burner-wallet.md](eval-materials-burner-wallet.md)
 
+The manual-verification cover document for these rows (the burner wallet's
+private key is lost, so they could not be re-filed through the signed API):
+[MANUAL-SUBMISSION-BURNER-WALLET.md](MANUAL-SUBMISSION-BURNER-WALLET.md)
+
+---
+
+## Evaluator adapter kits (MiniCheck `lora-v2` judgment adapters)
+
+Two `lora-v2` delta adapters for the `MiniCheck-DeBERTa-v3-Large` foundation
+were trained from real data, served through the exact `adapterexec` runtime
+behind a public HTTPS endpoint, and registered on-chain. Neither is a claimed
+win: one was rejected by the node's own gate, the other is still in the
+evaluation pipeline.
+
+### Reg #1057 — `VALIDATOR_PERFORMANCE_VERIFY` (**rejected**)
+
+- Rank-8 LoRA trained on 1,302 pairs built from real Ethereum beacon-chain
+  states; the dataset passed the participant kit's dataset gate, and the local
+  go/no-go was a clear GO (97.7% unseen-validator, 96.3% unseen-style accuracy
+  vs the foundation's 68.3% / 79.4%).
+- Registered 2026-12-07 ([tx `0x0737d60c…`](https://sepolia.etherscan.io/tx/0x0737d60ccbb774f34212734218731a71bbf69bba06fd584854ea4b0d691df263));
+  artifact pinned at commit `730fa27`, keccak `0x18abf6e3…`.
+- **Rejected at the remote executor check: the adapter ordered 8 of 15 public
+  pairs correctly (53.3%), below the 70% floor.**
+- Root cause, visible in the executor log: catastrophic forgetting. The
+  domain-overfit adapter scored almost every out-of-domain input strongly
+  negative (≈ −5.2 logit), so both sides of most pairs collapsed to noise.
+  The kit is kept in the repo as a documented failure mode: passing an
+  in-domain go/no-go is not evidence that general judgment survived training.
+
+### Reg #1143 — `INVOICE_LEDGER_RECONCILE` (**pending**)
+
+- Anti-forgetting redesign: rank-4 LoRA (`alpha 8`, `lr 2e-5`, 2 epochs) on
+  1,200 mathematically mirrored invoice/ledger pairs with 25% general-NLI
+  retention material mixed in; all five splits pass the participant kit's
+  dataset gate with no length or surface shortcut.
+- Measured before export: validation **98.89%**, unseen-domain **94.5%**,
+  unseen-style **99.0%**, general-NLI retention **100.0%** (foundation:
+  95.0 / 88.5 / 97.5 / 100.0), with chosen-answer logits positive
+  (+5.5 to +6.0) instead of the `#1057` collapse.
+- Honest caveat: the stricter custom gate `go_no_go_v2.py` still returned
+  NO-GO on its gain-over-foundation thresholds (+6.0 and +1.5 points vs the
+  +8 required on both held-out splits). Registration proceeded on the strength
+  of the absolute accuracy and zero measured forgetting — the on-chain result
+  is the real test, not the local one.
+- Registered 2026-12-07 20:11 UTC ([tx `0x733deed2…`](https://sepolia.etherscan.io/tx/0x733deed2c06146cc606cb68f5037d5f481aea3bd6bd6b877da6102aef508bf73));
+  artifact pinned at commit `04fec23` (tag `invoice-adapter-v1`), keccak
+  `0xc96068ed…`, byte-identical double-scoring through the public endpoint
+  verified before registration.
+- Status as of 2026-12-08: `pending` (`awaiting_seed_epoch` — epoch
+  confirmations were paused by the node team for part of Dec 7). Verifiable
+  live: `GET https://devnode.telegraphprotocol.com/api/wasm/1143`.
+
 ---
 
 ## Architecture
@@ -123,11 +178,14 @@ Telegraph node correctness gate  →  canonical slot for CRYPTO_PRICE
 | `build-and-verify.sh` | Build plus every check in one command |
 | `target/.../telegraph_comparator.wasm` | The tracked artifact that was registered |
 | `runnable/` | Endpoint server, test client and VM deployment runbook |
+| `adapter-kit/` | `#1057` validator adapter (rejected): dataset builders, gates, trained artifact, go/no-go reports |
+| `adapter-kit-invoice/` | `#1143` invoice adapter (pending): mirrored dataset, anti-forgetting gate, trained artifact |
 | `truth-sources/*.yaml` | The three DNS truth sources (v2 files are the admitted versions) |
 | `truth-sources/build-*/` | Signed upload payloads and scripts |
 | `track03-dns-truth-source.md` | Case IDs, row hashes and pool status |
-|| `eval-materials-burner-wallet.md` | The 54 burner-wallet eval-pool rows, family by family |
-|| `truth-sources/prepare-submission.sh`, `sign-and-upload.md` | How the signed uploads were built and submitted |
+| `eval-materials-burner-wallet.md` | The 54 burner-wallet eval-pool rows, family by family |
+| `MANUAL-SUBMISSION-BURNER-WALLET.md` | Manual-verification cover doc for the burner rows |
+| `truth-sources/prepare-submission.sh`, `sign-and-upload.md` | How the signed uploads were built and submitted |
 
 ---
 
